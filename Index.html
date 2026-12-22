@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Marks Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 5px 20px #3335;
+}
+
+h2 {
+    text-align: center;
+    color: #5944a5;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    background: #6652c5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4935a5;
+}
+
+#result {
+    text-align: center;
+    margin-top: 20px;
+    line-height: 2;
+    color: #333;
+}
+
+.pass {
+    color: green;
+}
+
+.fail {
+    color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎓 Student Marks Calculator</h2>
+
+<input type="text" id="name" placeholder="Enter Student Name">
+
+<input type="number" id="m1" placeholder="Subject 1 Marks">
+<input type="number" id="m2" placeholder="Subject 2 Marks">
+<input type="number" id="m3" placeholder="Subject 3 Marks">
+<input type="number" id="m4" placeholder="Subject 4 Marks">
+<input type="number" id="m5" placeholder="Subject 5 Marks">
+
+<button onclick="calculate()">Calculate Result</button>
+<button onclick="resetForm()">Reset</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+function calculate() {
+
+    let name = document.getElementById("name").value.trim();
+
+    let ids = ["m1","m2","m3","m4","m5"];
+
+    let values = ids.map(id =>
+        document.getElementById(id).value
+    );
+
+    let result = document.getElementById("result");
+
+    if(name === "" || values.some(v => v === "")) {
+        result.innerHTML = "⚠️ Please fill all details!";
+        return;
+    }
+
+    let marks = values.map(Number);
+
+    if(marks.some(m => !Number.isInteger(m) || m < 0 || m > 100)) {
+        result.innerHTML = "⚠️ Enter marks between 0 and 100!";
+        return;
+    }
+
+    let total = marks.reduce((a,b) => a+b,0);
+
+    let percentage = total / 5;
+
+    let grade;
+
+    if(percentage >= 90) grade = "A+";
+    else if(percentage >= 75) grade = "A";
+    else if(percentage >= 60) grade = "B";
+    else if(percentage >= 40) grade = "C";
+    else grade = "F";
+
+    let status = marks.every(m => m >= 35)
+        ? "PASS" : "FAIL";
+
+    result.innerHTML = `
+        <h3>📊 Student Result</h3>
+        Student Name: ${escapeHTML(name)}<br>
+        Total Marks: ${total}/500<br>
+        Percentage: ${percentage.toFixed(2)}%<br>
+        Grade: ${grade}<br>
+        <span class="${status === 'PASS' ? 'pass' : 'fail'}">
+        Result: ${status}
+        </span>
+    `;
+}
+
+function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, c => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    })[c]);
+}
+
+function resetForm() {
+    document.getElementById("name").value = "";
+    ["m1","m2","m3","m4","m5"].forEach(id => {
+        document.getElementById(id).value = "";
+    });
+    document.getElementById("result").innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
